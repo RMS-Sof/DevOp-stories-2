@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevOps — Six Case Files</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F1E9D8;
+    --paper-dark:#E5DAC2;
+    --ink:#1B2A41;
+    --kraft:#8B6F4E;
+    --rust:#B5502D;
+    --evidence:#2E6E62;
+    --text:#2B241A;
+    --card:#FBF7ED;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 20% 10%, rgba(139,111,78,0.08), transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(46,110,98,0.06), transparent 45%),
+      var(--paper);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:'Lora', serif;
+    min-height:100vh;
+    padding:28px 16px 60px;
+  }
+
+  .wrap{max-width:1000px;margin:0 auto;}
+
+  header{
+    text-align:center;
+    margin-bottom:34px;
+    position:relative;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:.25em;
+    text-transform:uppercase;
+    font-size:11.5px;
+    color:var(--rust);
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'Special Elite', monospace;
+    font-size:clamp(28px, 4.8vw, 48px);
+    color:var(--ink);
+    margin:0 0 10px;
+    letter-spacing:.5px;
+  }
+  header p.sub{
+    max-width:640px;
+    margin:0 auto;
+    color:#5b4f3d;
+    font-size:15.5px;
+    line-height:1.6;
+    font-style:italic;
+  }
+  .thread{
+    height:1px;
+    background:repeating-linear-gradient(90deg, var(--kraft) 0 6px, transparent 6px 11px);
+    margin:22px auto 0;
+    width:70%;
+    opacity:.7;
+  }
+
+  .tabs{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    justify-content:center;
+    margin:30px 0 0;
+    position:relative;
+    z-index:2;
+  }
+  .tab-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.03em;
+    background:var(--paper-dark);
+    border:1px solid rgba(27,42,65,0.18);
+    border-bottom:none;
+    color:var(--ink);
+    padding:11px 14px 13px;
+    cursor:pointer;
+    border-radius:8px 8px 0 0;
+    opacity:.62;
+    transform:translateY(6px);
+    transition:all .25s ease;
+    max-width:150px;
+    text-align:left;
+    line-height:1.35;
+  }
+  .tab-btn .num{
+    display:block;
+    color:var(--rust);
+    font-weight:600;
+    font-size:11px;
+    margin-bottom:3px;
+  }
+  .tab-btn:hover{opacity:.85; transform:translateY(2px);}
+  .tab-btn.active{
+    background:var(--card);
+    opacity:1;
+    transform:translateY(0);
+    box-shadow:0 -3px 10px rgba(0,0,0,0.06);
+    border-color:rgba(27,42,65,0.22);
+  }
+
+  .panel-holder{
+    background:var(--card);
+    border:1px solid rgba(27,42,65,0.15);
+    border-radius:0 10px 10px 10px;
+    box-shadow:0 12px 30px rgba(43,36,26,0.12);
+    padding:0;
+    overflow:hidden;
+  }
+  .panel{
+    display:none;
+    padding:36px 34px 34px;
+    animation:fadeIn .45s ease;
+    position:relative;
+  }
+  .panel.active{display:block;}
+  @keyframes fadeIn{
+    from{opacity:0; transform:translateY(8px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .case-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:14px;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+  }
+  .case-title{
+    font-family:'Special Elite', monospace;
+    font-size:24px;
+    color:var(--ink);
+    margin:0 0 6px;
+  }
+  .case-sub{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--rust);
+    text-transform:uppercase;
+    letter-spacing:.1em;
+  }
+  .stamp{
+    font-family:'Special Elite', monospace;
+    color:var(--evidence);
+    border:2.5px solid var(--evidence);
+    border-radius:6px;
+    padding:6px 12px;
+    font-size:12px;
+    letter-spacing:.12em;
+    transform:rotate(-6deg);
+    opacity:.85;
+    white-space:nowrap;
+  }
+
+  .story{
+    font-size:16px;
+    line-height:1.85;
+    color:var(--text);
+    position:relative;
+  }
+  .story p{margin:0 0 14px;}
+  .story .lead::first-letter{
+    font-family:'Special Elite', monospace;
+    font-size:44px;
+    color:var(--kraft);
+    float:left;
+    line-height:1;
+    padding:4px 8px 0 0;
+  }
+
+  .divider{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:26px 0 20px;
+    color:var(--kraft);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.15em;
+  }
+  .divider::before, .divider::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:rgba(139,111,78,0.4);
+  }
+
+  .lens{
+    background:var(--paper-dark);
+    border-left:4px solid var(--evidence);
+    border-radius:4px;
+    padding:20px 22px;
+    position:relative;
+  }
+  .lens h3{
+    margin:0 0 10px;
+    font-family:'Special Elite', monospace;
+    font-size:16px;
+    color:var(--evidence);
+  }
+  .lens p{
+    margin:0 0 10px;
+    font-size:14.5px;
+    line-height:1.75;
+    color:#33291c;
+  }
+  .lens p:last-child{margin-bottom:0;}
+  .lens b{color:var(--ink);}
+
+  .terms{
+    margin-top:16px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .term{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    background:var(--card);
+    border:1px solid rgba(27,42,65,0.25);
+    color:var(--ink);
+    padding:5px 10px;
+    border-radius:20px;
+  }
+
+  footer{
+    text-align:center;
+    margin-top:34px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:#8a7c62;
+    letter-spacing:.08em;
+  }
+
+  @media(max-width:640px){
+    .panel{padding:26px 18px;}
+    .tab-btn{max-width:44%;flex:1 1 44%;}
+    .case-head{flex-direction:column;}
+    .stamp{transform:rotate(-4deg);}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Final-Year IT Engineering &middot; Elective Reader</div>
+    <h1>DevOps</h1>
+    <p class="sub">Six case files from hackathon teams, crashed servers, and viral launches you already recognise — each one hides a core DevOps concept you're expected to know for your exam and your first job.</p>
+    <div class="thread"></div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab-btn active" data-target="p1"><span class="num">Exhibit 01</span>The Midnight Merge</button>
+    <button class="tab-btn" data-target="p2"><span class="num">Exhibit 02</span>The Demo That Broke on Stage</button>
+    <button class="tab-btn" data-target="p3"><span class="num">Exhibit 03</span>The Box That Traveled With the App</button>
+    <button class="tab-btn" data-target="p4"><span class="num">Exhibit 04</span>The Server Nobody Could Rebuild</button>
+    <button class="tab-btn" data-target="p5"><span class="num">Exhibit 05</span>The App That Went Viral by Morning</button>
+    <button class="tab-btn" data-target="p6"><span class="num">Exhibit 06</span>The Bug Nobody Saw Coming</button>
+  </nav>
+
+  <div class="panel-holder">
+
+    <!-- 1: Version Control & Branching -->
+    <div class="panel active" id="p1">
+      <div class="case-head">
+        <div>
+          <div class="case-sub">Concept 01 — Version Control &amp; Branching Strategy</div>
+          <h2 class="case-title">The Midnight Merge</h2>
+        </div>
+        <div class="stamp">SHIPPED</div>
+      </div>
+      <div class="story">
+        <p class="lead">Four teammates, one hackathon, thirty-six hours on the clock, and one shared project folder emailed back and forth as a zip file whenever someone finished a change. By hour twenty, nobody was entirely sure whose version was newest. Two people had independently "fixed" the same login bug in two completely different ways, and a third had overwritten both fixes without realising either existed, while working from a zip file that was already four hours stale.</p>
+        <p>The team lead, half-panicking, set up a shared repository and made everyone stop editing the same files directly on the main project. Each person instead worked on their own separate copy of the project — a branch — building their one feature in isolation, without touching anyone else's work-in-progress code. When a feature was actually working, it wasn't just dumped back into the main project; it went through a request to merge, someone else glanced over the change, and only then did it join the main line everyone else was building on.</p>
+        <p>Conflicts still happened — two branches occasionally touched the same block of code — but now the tool flagged exactly which lines disagreed, instead of one teammate's work silently vanishing inside an overwritten zip file. By hour thirty, for the first time all hackathon, all four people trusted that the code on the main branch was the actual, current, working version of the app.</p>
+      </div>
+
+      <div class="divider">Academic Lens</div>
+      <div class="lens">
+        <h3>Why this is Version Control &amp; Branching</h3>
+        <p>A <b>version control system (VCS)</b> like <b>Git</b> tracks every change to a codebase as a series of <b>commits</b>, each a snapshot with a full history, letting teams see exactly what changed, when, and by whom — and revert to any earlier state if something breaks. A <b>branch</b> is an independent line of development forked from the main codebase, letting a developer build or fix something in isolation without disturbing the stable version everyone else relies on.</p>
+        <p>Merging a finished branch back into the main line via a <b>pull request (or merge request)</b> adds a deliberate checkpoint for <b>code review</b> before the change becomes part of the shared codebase — catching bugs and design issues before they spread. When two branches modify the same lines differently, Git raises a <b>merge conflict</b>, requiring a human to decide how to reconcile them. Common team workflows built on these primitives include <b>Gitflow</b> (separate branches for features, releases, and hotfixes) and simpler <b>trunk-based development</b> (short-lived branches merged frequently into one main branch) — the foundation every CI/CD pipeline in the rest of this reader is triggered from.</p>
+        <div class="terms">
+          <span class="term">Version Control (Git)</span>
+          <span class="term">Branching</span>
+          <span class="term">Pull Request &amp; Code Review</span>
+          <span class="term">Merge Conflicts</span>
+          <span class="term">Gitflow / Trunk-Based Development</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2: CI/CD -->
+    <div class="panel" id="p2">
+      <div class="case-head">
+        <div>
+          <div class="case-sub">Concept 02 — Continuous Integration &amp; Continuous Deployment</div>
+          <h2 class="case-title">The Demo That Broke on Stage</h2>
+        </div>
+        <div class="stamp">SHIPPED</div>
+      </div>
+      <div class="story">
+        <p class="lead">The team's next project, months later, had proper branching this time — but a new problem appeared at the worst possible moment. Every teammate tested their own feature carefully on their own laptop before merging it in, and every feature worked perfectly, alone. On demo day, in front of the judges, the fully merged app crashed the instant two supposedly-independent features were used back to back — a bug that only existed once both changes sat together, which nobody had ever actually tried until that exact moment on stage.</p>
+        <p>For the next project, they set up something that ran automatically the moment anyone merged code into the main branch, with zero manual effort: a script pulled the latest combined code, installed everything it needed, ran the full test suite against it, and reported pass or fail within minutes — long before demo day, and without waiting for a human to remember to check.</p>
+        <p>The first week alone, it caught three integration bugs almost identical to the one that had wrecked their previous demo — each one flagged automatically within minutes of the merge that caused it, while the responsible teammate was still sitting there and could fix it in five minutes instead of discovering it, panicked, in front of judges. Later in the project, they extended the same automatic pipeline one step further: every change that passed all its tests was automatically pushed live to their demo server, so "merged" and "deployed" became effectively the same moment.</p>
+      </div>
+
+      <div class="divider">Academic Lens</div>
+      <div class="lens">
+        <h3>Why this is CI/CD</h3>
+        <p><b>Continuous Integration (CI)</b> is the practice of merging code changes into a shared branch frequently — often several times a day — with an automated <b>build and test pipeline</b> running on every merge to catch integration bugs immediately, rather than letting them surface only when a large batch of separately-tested changes finally meets in one place, as in the demo-day disaster. A CI pipeline typically compiles the code, runs unit and integration tests, and reports success or failure back to the team within minutes.</p>
+        <p><b>Continuous Deployment (CD)</b> extends this further: code that passes the pipeline is automatically released to a staging or production environment with no manual deployment step, shrinking the gap between "code is written" and "code is live." A more cautious variant, <b>Continuous Delivery</b>, keeps every passing change deployment-ready but still requires a human to approve the final release. Popular CI/CD tooling includes <b>Jenkins, GitHub Actions, and GitLab CI</b> — the automated backbone that turns frequent small commits into a reliably shippable product rather than a risky, infrequent "big bang" release.</p>
+        <div class="terms">
+          <span class="term">Continuous Integration</span>
+          <span class="term">Automated Build &amp; Test</span>
+          <span class="term">Continuous Deployment vs Delivery</span>
+          <span class="term">CI/CD Pipeline</span>
+          <span class="term">Jenkins / GitHub Actions</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3: Containerization / Docker -->
+    <div class="panel" id="p3">
+      <div class="case-head">
+        <div>
+          <div class="case-sub">Concept 03 — Containerization</div>
+          <h2 class="case-title">The Box That Traveled With the App</h2>
+        </div>
+        <div class="stamp">SHIPPED</div>
+      </div>
+      <div class="story">
+        <p class="lead">"It works on my machine" became the team's most dreaded sentence. An app that ran flawlessly on the developer's own laptop broke the moment it was uploaded to the shared evaluation server — a slightly different version of the programming language runtime was installed there, one required library was missing entirely, and a configuration file that "just worked" locally referenced a file path that didn't even exist on the server.</p>
+        <p>Chasing down every mismatched dependency by hand, one server at a time, ate an entire evening before every single submission deadline. The actual application code hadn't changed between the laptop and the server — everything around it had: the operating system version, the installed libraries, the runtime, the environment variables.</p>
+        <p>The fix was to stop assuming the destination server would have the right environment already set up, and instead package the application together with everything it needed to run — the exact runtime version, every library, every configuration file — into one self-contained, portable unit. That unit ran identically whether it was launched on a developer's laptop, a teammate's completely different laptop, or the evaluation server, because it wasn't relying on whatever happened to already be installed on the host machine. It carried its own environment with it, everywhere it went.</p>
+      </div>
+
+      <div class="divider">Academic Lens</div>
+      <div class="lens">
+        <h3>Why this is Containerization</h3>
+        <p><b>Containerization</b>, most commonly implemented with <b>Docker</b>, packages an application together with its runtime, libraries, and configuration into a single portable unit called a <b>container</b>, built from a set of instructions in a <b>Dockerfile</b> and saved as a reusable <b>image</b>. Unlike a full <b>virtual machine</b>, which virtualises an entire operating system and is comparatively heavy, a container shares the host machine's OS kernel and only isolates the application layer, making containers far lighter and faster to start.</p>
+        <p>This eliminates the "works on my machine" class of bugs entirely, because the container carries its exact environment with it rather than depending on whatever happens to be installed on the host — the same image runs identically on a developer's laptop, a testing server, and production. Containers also integrate naturally with CI/CD (Exhibit 02): a pipeline can build a container image as part of every merge and deploy that exact, tested image everywhere, guaranteeing what was tested is precisely what ships.</p>
+        <div class="terms">
+          <span class="term">Docker &amp; Containers</span>
+          <span class="term">Dockerfile / Image</span>
+          <span class="term">Containers vs Virtual Machines</span>
+          <span class="term">Environment Consistency</span>
+          <span class="term">"Works on My Machine" Problem</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4: Infrastructure as Code -->
+    <div class="panel" id="p4">
+      <div class="case-head">
+        <div>
+          <div class="case-sub">Concept 04 — Infrastructure as Code</div>
+          <h2 class="case-title">The Server Nobody Could Rebuild</h2>
+        </div>
+        <div class="stamp">SHIPPED</div>
+      </div>
+      <div class="story">
+        <p class="lead">The department's project-hosting server had been set up eighteen months earlier by a final-year student who had since graduated. Nobody had written down exactly what he'd installed, in what order, or which of the dozen configuration tweaks had actually been necessary versus experimental leftovers he'd forgotten to remove. It simply worked, quietly, until the day a routine update crashed it beyond an easy fix.</p>
+        <p>Rebuilding it from scratch became an archaeology project. The current admin spent two full days reverse-engineering what had probably been installed, guessing at configuration settings from old error logs, and testing combinations until the hosted projects grudgingly started working again — with no real confidence the rebuilt server matched the original in every detail that mattered.</p>
+        <p>For the replacement server, the next admin refused to repeat that experience. Instead of manually clicking through setup screens and typing commands that would only exist in her own memory, she wrote the entire server configuration down as a script — every package to install, every setting to apply, every service to start — in a form the computer itself could read and execute automatically. When a second, identical backup server was needed a month later, she didn't spend two days rebuilding anything from memory. She ran the same script, and an exact duplicate existed in under ten minutes.</p>
+      </div>
+
+      <div class="divider">Academic Lens</div>
+      <div class="lens">
+        <h3>Why this is Infrastructure as Code</h3>
+        <p><b>Infrastructure as Code (IaC)</b> defines servers, networks, and configuration in machine-readable script files rather than through manual, one-off setup steps — turning infrastructure into something version-controlled, reviewable, and repeatable, exactly like application code (Exhibit 01). This eliminates <b>configuration drift</b>, where servers set up manually slowly diverge from each other and from any original intended state as undocumented manual tweaks accumulate over time, the exact trap the original hosting server fell into.</p>
+        <p>Tools in this space fall into two related categories: <b>provisioning tools</b> like <b>Terraform</b>, which create and manage the underlying infrastructure itself (servers, networks, storage), and <b>configuration management tools</b> like <b>Ansible, Chef, or Puppet</b>, which install software and apply settings onto infrastructure that already exists. IaC scripts are typically <b>idempotent</b> — running the same script twice produces the same end state rather than duplicating or breaking anything — which is what let the second admin recreate an identical server on demand, reliably, without relying on anyone's memory of the original setup.</p>
+        <div class="terms">
+          <span class="term">Infrastructure as Code</span>
+          <span class="term">Terraform (Provisioning)</span>
+          <span class="term">Ansible / Chef / Puppet (Config Mgmt)</span>
+          <span class="term">Configuration Drift</span>
+          <span class="term">Idempotency</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5: Orchestration / Kubernetes -->
+    <div class="panel" id="p5">
+      <div class="case-head">
+        <div>
+          <div class="case-sub">Concept 05 — Container Orchestration</div>
+          <h2 class="case-title">The App That Went Viral by Morning</h2>
+        </div>
+        <div class="stamp">SHIPPED</div>
+      </div>
+      <div class="story">
+        <p class="lead">A student startup's campus event app got mentioned by a popular local influencer at 11 p.m., and by 2 a.m. traffic had grown to nearly forty times its normal load. The app ran in a single container on a single server, exactly as it had for months without issue — and that one container simply couldn't handle forty times its usual traffic. It crashed, restarted, got overwhelmed again within minutes, and crashed once more, in an exhausting loop nobody was awake to manually fix at 2 a.m.</p>
+        <p>The founders had, a few weeks earlier and somewhat reluctantly, set up a system specifically meant to handle exactly this kind of situation automatically — one that watched over their running containers continuously, without a human needing to be awake or paying attention at all. When it detected the single container struggling under load, it didn't wait for anyone to notice; it automatically started several more identical copies of the same container across the available servers and began spreading incoming traffic evenly across all of them.</p>
+        <p>When one of those copies inevitably crashed under the strain anyway, the system noticed within seconds and started a fresh replacement automatically, without a single person touching a keyboard. By the time the founders actually woke up to a phone full of notifications, the app had already scaled itself up to handle the surge, survived the night, and quietly scaled back down again as traffic eased off toward morning.</p>
+      </div>
+
+      <div class="divider">Academic Lens</div>
+      <div class="lens">
+        <h3>Why this is Container Orchestration</h3>
+        <p>As applications move from one container to many — often across multiple servers — manually starting, stopping, and monitoring each one becomes impossible at scale. <b>Container orchestration</b>, most commonly with <b>Kubernetes</b>, automates exactly this: it schedules containers (grouped into units called <b>pods</b>) across a <b>cluster</b> of machines, continuously monitors their health, and automatically restarts or replaces any that fail — a behaviour called <b>self-healing</b>.</p>
+        <p>When demand spikes, orchestration systems support <b>auto-scaling</b> — automatically increasing the number of running container replicas based on load, and scaling back down once demand subsides, exactly as in the story — combined with <b>load balancing</b> to distribute incoming traffic evenly across all active replicas. This lets a small team run a resilient, elastic system without manually watching servers around the clock, and is the standard way modern applications handle unpredictable real-world traffic patterns at scale.</p>
+        <div class="terms">
+          <span class="term">Kubernetes</span>
+          <span class="term">Pods &amp; Clusters</span>
+          <span class="term">Auto-Scaling</span>
+          <span class="term">Load Balancing</span>
+          <span class="term">Self-Healing Systems</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6: Monitoring, Logging & Observability -->
+    <div class="panel" id="p6">
+      <div class="case-head">
+        <div>
+          <div class="case-sub">Concept 06 — Monitoring, Logging &amp; Observability</div>
+          <h2 class="case-title">The Bug Nobody Saw Coming</h2>
+        </div>
+        <div class="stamp">SHIPPED</div>
+      </div>
+      <div class="story">
+        <p class="lead">Weeks after the viral-night scaling save, the same startup's app started silently failing for a small fraction of users — not a crash, just certain payments quietly not going through, with no error shown to anyone. The team only found out because a handful of frustrated users emailed asking why their money hadn't gone through, three days after the failures had actually started.</p>
+        <p>Once they went looking, there was nothing to look at. The app produced no organised record of what had happened during those failed transactions — no timestamped trail of "payment started, payment service responded slowly, payment marked failed" that anyone could review after the fact. Worse, nobody had been watching any live numbers at all; there was no way to have noticed, in real time, that the payment failure rate had started creeping upward three days earlier, long before the first angry email arrived.</p>
+        <p>Fixing the immediate bug took an afternoon once they finally found it. Fixing the real problem took a week: every service in the app was set up to write a structured, searchable trail of what it was doing and when, all funneled into one place instead of scattered across a dozen servers; a live dashboard tracked key numbers like payment success rate and response time continuously; and an automatic alert was set up to message the team the instant that failure rate crept past a threshold — so the next silent failure would surface in minutes, not in an inbox full of angry emails three days later.</p>
+      </div>
+
+      <div class="divider">Academic Lens</div>
+      <div class="lens">
+        <h3>Why this is Monitoring, Logging &amp; Observability</h3>
+        <p><b>Logging</b> is the practice of recording structured, timestamped events as an application runs — errors, requests, state changes — typically aggregated from many services into one centralised system so they can be searched and correlated after the fact, rather than scattered across individual servers nobody thinks to check. <b>Monitoring</b> tracks quantitative metrics over time — response times, error rates, resource usage — usually visualised on live dashboards, and paired with <b>alerting</b> that automatically notifies a team when a metric crosses a defined threshold, closing the gap between "something broke" and "someone finds out."</p>
+        <p>Together, these form <b>observability</b> — the broader ability to understand what's happening inside a running system from the outside, built on three complementary pillars: <b>logs</b> (discrete event records), <b>metrics</b> (aggregated numeric measurements over time), and <b>traces</b> (following a single request's journey across multiple services, useful for pinpointing exactly where in a complex system a slowdown or failure occurred). Common tooling in this space includes the <b>ELK stack</b> (Elasticsearch, Logstash, Kibana) for logging, and <b>Prometheus and Grafana</b> for metrics and dashboards — the difference, in practice, between finding out about a problem from an angry user and finding out from an automated alert minutes after it began.</p>
+        <div class="terms">
+          <span class="term">Logging &amp; Log Aggregation</span>
+          <span class="term">Monitoring &amp; Alerting</span>
+          <span class="term">Observability (Logs/Metrics/Traces)</span>
+          <span class="term">ELK Stack</span>
+          <span class="term">Prometheus &amp; Grafana</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>Exhibits 01–06 &middot; DevOps Reader &middot; Compiled for Final-Year Study</footer>
+</div>
+
+<script>
+  const buttons = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.target).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
